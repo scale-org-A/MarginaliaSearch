@@ -1,0 +1,42 @@
+// Boilerplate configuration that should be included whenever protobufs are used
+// see e.g. index-api's build.gradle
+
+def protobufVersion = libs.versions.protobuf.get()
+def grpcVersion = libs.versions.grpc.get()
+
+protobuf {
+    protoc {
+        if (osdetector.os == "osx") {
+            artifact = "com.google.protobuf:protoc:${protobufVersion}:osx-x86_64"
+        } else {
+            artifact = "com.google.protobuf:protoc:${protobufVersion}"
+        }
+    }
+    plugins {
+        grpc {
+            if (osdetector.os == "osx") {
+                artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}:osx-x86_64"
+            } else {
+                artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}"
+            }
+        }
+    }
+
+    generateProtoTasks {
+        all().each { task ->
+            task.plugins {
+                grpc {}
+            }
+        }
+    }
+}
+
+tasks.compileJava.dependsOn('generateProto')
+
+sourceSets {
+    main {
+        proto {
+            srcDirs += 'src/main/protobuf'
+        }
+    }
+}

@@ -1,0 +1,81 @@
+plugins {
+    id 'java'
+    id 'application'
+    alias(libs.plugins.shadow)
+    id 'jvm-test-suite'
+    alias(libs.plugins.jib)
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(rootProject.ext.jvmVersion))
+    }
+}
+
+application {
+    mainClass = 'nu.marginalia.control.ControlMain'
+    applicationName = 'control-service'
+}
+
+tasks.distZip.enabled = false
+
+apply from: "$rootProject.projectDir/docker.gradle"
+
+
+apply from: "$rootProject.projectDir/srcsets.gradle"
+
+dependencies {
+    compileOnly libs.jsr305
+    implementation libs.bundles.gson
+
+    implementation project(':code:common:db')
+    implementation project(':code:common:model')
+    implementation project(':code:common:service')
+    implementation project(':code:common:config')
+    implementation project(':code:common:renderer')
+    implementation project(':code:libraries:message-queue')
+    implementation project(':code:functions:language-processing')
+    implementation project(':code:functions:search-query:api')
+    implementation project(':code:execution:api')
+    implementation project(':code:index:api')
+    implementation project(':code:processes:process-mq-api')
+    implementation project(':code:features-search:screenshots')
+    implementation project(':code:features-search:random-websites')
+    implementation project(':code:index:index-journal')
+
+    implementation project(':code:processes:crawling-process:model')
+
+    implementation libs.bundles.slf4j
+
+    implementation libs.prometheus
+    implementation libs.notnull
+    implementation libs.guava
+    implementation dependencies.create(libs.guice.get()) {
+        exclude group: 'com.google.guava'
+    }
+    implementation libs.zstd
+    implementation libs.handlebars
+
+    implementation libs.duckdb
+    implementation libs.jsoup
+    implementation libs.protobuf
+
+    implementation libs.trove
+    implementation libs.jooby.netty
+    implementation libs.fastutil
+    implementation libs.commons.io
+    implementation libs.bundles.mariadb
+
+    testImplementation libs.bundles.slf4j.test
+    testImplementation libs.bundles.junit
+    testImplementation libs.mockito
+    testImplementation platform(libs.testcontainers.bom.get()) {
+        exclude group: 'org.apache.commons'
+    }
+    testImplementation libs.commons.compress
+    testImplementation libs.commons.codec
+    testImplementation libs.bundles.testcontainers
+    testImplementation project(':code:libraries:test-helpers')
+}
+
+

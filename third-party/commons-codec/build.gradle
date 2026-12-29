@@ -1,0 +1,20 @@
+plugins {
+    id 'java'
+    alias(libs.plugins.jmh)
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(rootProject.ext.jvmVersion))
+    }
+}
+
+dependencies {
+    jmhImplementation project(':code:functions:language-processing')
+    jmhImplementation libs.guava
+    jmhImplementation libs.commons.codec
+}
+
+test {
+    useJUnitPlatform()
+}
